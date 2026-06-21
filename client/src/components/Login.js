@@ -253,7 +253,6 @@ const LoginForm = ({ onLogin, onShowRegister, onBackToLanding }) => {
         </form>
 
         <div className="login-footer">
-          <p>Demo: admin@ddrems.com / admin123</p>
           <div className="register-section">
             <p>Don't have an account?</p>
             <button 

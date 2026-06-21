@@ -57,7 +57,6 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
   const [docFilter, setDocFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [notification, setNotification] = useState(null);
-  const [isDataLoading, setIsDataLoading] = useState(true);
 
   const showNotification = (message, type = 'success') => {
     setNotification({ message, type });
@@ -121,20 +120,16 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
         setRequestHistory(combinedHistory);
       }
     } catch (error) {
-    } finally {
-      setIsDataLoading(false);
+      console.error('Critical error in fetchPropertyAdminData:', error);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentView]);
   const fetchAllProperties = useCallback(async () => {
-    setIsDataLoading(true);
     try {
       const response = await axios.get(`${API_BASE}/properties/all-with-status`);
       setAllProperties(response.data);
     } catch (error) {
       console.error('Error fetching all properties:', error);
-    } finally {
-      setIsDataLoading(false);
     }
   }, []);
 
@@ -599,18 +594,11 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
           ) : (
             <div style={{ display: 'grid', gap: '20px' }}>
               {filteredPropertiesWithDocs.length === 0 ? (
-                isDataLoading ? (
-                  <div className="empty-state" style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
-                    <div style={{ fontSize: '3rem', marginBottom: '20px' }}>⏳</div>
-                    <h3>Loading Properties...</h3>
-                  </div>
-                ) : (
-                  <div className="empty-state" style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
-                    <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📄</div>
-                    <h3>No Properties Found</h3>
-                    <p>Try adjusting your search or filter criteria</p>
-                  </div>
-                )
+                <div className="empty-state" style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
+                  <div style={{ fontSize: '3rem', marginBottom: '20px' }}>📄</div>
+                  <h3>No Properties Found</h3>
+                  <p>Try adjusting your search or filter criteria</p>
+                </div>
               ) : (
                 filteredPropertiesWithDocs.map(property => (
                   <div
@@ -764,9 +752,7 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
                 <h3>📥 Incoming Agreement Requests ({agreementRequests.length})</h3>
               </div>
               <div className="requests-list" style={{ padding: '20px' }}>
-                {agreementRequests.length === 0 && isDataLoading ? (
-                  <p className="no-data">⏳ Loading requests...</p>
-                ) : agreementRequests.length === 0 ? (
+                {agreementRequests.length === 0 ? (
                   <p className="no-data">No pending agreement requests.</p>
                 ) : (
                   agreementRequests.map(req => (
@@ -801,9 +787,7 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
                 <h3>📜 Agreement Request History ({agreementHistory.length})</h3>
               </div>
               <div className="requests-list" style={{ padding: '20px' }}>
-                {agreementHistory.length === 0 && isDataLoading ? (
-                  <p className="no-data">⏳ Loading history...</p>
-                ) : agreementHistory.length === 0 ? (
+                {agreementHistory.length === 0 ? (
                   <p className="no-data">No historical records.</p>
                 ) : (
                   agreementHistory.map(req => (
@@ -975,19 +959,8 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
         </div>
 
         <div className="all-properties-list">
-          {filteredProperties.length === 0 && isDataLoading ? (
-            <div className="empty-state" style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
-              <div style={{ fontSize: '3rem', marginBottom: '16px' }}>⏳</div>
-              <h3>Loading Properties...</h3>
-            </div>
-          ) : filteredProperties.length === 0 ? (
-            <div className="empty-state" style={{ textAlign: 'center', padding: '60px', color: '#64748b' }}>
-              <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏠</div>
-              <h3>No Properties Found</h3>
-            </div>
-          ) : (
-            filteredProperties.map(property => {
-              const vBadge = getVerificationBadge(property.verification_status);
+          {filteredProperties.map(property => {
+            const vBadge = getVerificationBadge(property.verification_status);
             return (
               <div key={property.id} className="property-row-card">
                 <div className="property-row-image">
@@ -1080,9 +1053,12 @@ const PropertyAdminDashboard = ({ user, onLogout, setCurrentPage, setViewMapProp
 
               </div>
             );
-          })
-        )}
-        {/* We can remove the old filteredProperties.length === 0 check below since it is handled above */}
+          })}
+          {filteredProperties.length === 0 && (
+            <div className="no-data" style={{ textAlign: 'center', padding: '40px', color: '#64748b' }}>
+              No properties found for the selected filter.
+            </div>
+          )}
         </div>
 
         {/* View Property Detail Modal */}

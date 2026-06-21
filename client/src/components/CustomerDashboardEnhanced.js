@@ -18,7 +18,6 @@ const CustomerDashboardEnhanced = ({ user, onLogout, setCurrentPage }) => {
   const [profileStatus, setProfileStatus] = useState(null);
   // eslint-disable-next-line no-unused-vars
   const [loading, setLoading] = useState(true);
-  const [isInitialLoad, setIsInitialLoad] = useState(true);
   const [recentViews, setRecentViews] = useState([]);
   const [allProperties, setAllProperties] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -124,7 +123,6 @@ const CustomerDashboardEnhanced = ({ user, onLogout, setCurrentPage }) => {
       console.error('Error fetching customer data:', error);
     } finally {
       setLoading(false);
-      setIsInitialLoad(false);
     }
 
   };
@@ -249,15 +247,6 @@ const CustomerDashboardEnhanced = ({ user, onLogout, setCurrentPage }) => {
   const hasAgreement = (propertyId) => {
     return (agreementRequests || []).some(req => req.property_id === propertyId);
   };
-
-  if (isInitialLoad) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#f8fafc' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>⏳</div>
-        <h3 style={{ color: '#475569' }}>Loading Dashboard...</h3>
-      </div>
-    );
-  }
 
   return (
     <div className="customer-dashboard">
